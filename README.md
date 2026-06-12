@@ -1,77 +1,107 @@
-# Relationship Tracker — Plain-English Setup Guide
+# Relationship Tracker
 
-Hey. I wrote this assuming you haven't done this kind of thing before, because most people haven't. Every step is explained. Nothing is assumed. Let's go.
+A lightweight personal CRM for people who hate CRMs.
 
-**Total time: about 15 minutes.**
+You describe someone you met in plain English. The tracker turns it into a structured contact record, schedules your follow-up, and when the time comes, drafts the outreach in your voice.
 
----
-
-## What this actually does
-
-Relationship Tracker turns messy networking notes into a follow-up system you actually use.
-
-Instead of manually creating contacts, reminders, and notes, you can type (or dictate to text... my favourite!):
-
-"Met Sarah at a CRE conference. She's a leasing manager at Oxford. We talked about tenant experience and I should follow up next month."
-
-The tracker:
-
-creates the contact
-categorizes the relationship
-schedules the follow-up
-stores the context
-helps draft future outreach in your voice
-
-Think of it as a CRM built for people who hate CRMs.
----
-
-## Before you start
-
-You need three things:
-
-1. **Claude Code** — download it at claude.ai/download if you don't have it
-2. **Python 3.11+** — check by opening the terminal and running `python --version`. If it says "not found," download it at python.org/downloads
-3. **An Airtable account** — free tier works. You'll also need a Personal Access Token (explained in step 4 below)
-
----
-
-## Step 1 — Open this project in Claude Code
-
-If you haven't already, open Claude Code and use File → Open Folder to open the `relationship-tracker` folder (or wherever you saved this project).
-
-The terminal is the panel at the bottom of the screen. If you don't see it, press Ctrl+` (the backtick key, left of the 1 key) to open it.
-
----
-
-## Step 2 — Install what the tracker needs
-
-In the terminal, paste this and press Enter:
-
-```
-pip install -r requirements.txt
+```text
+Met Sarah at a networking event. She's a product manager at a mid-size SaaS company.
+We talked about AI workflows and she mentioned she's been trying to build something
+similar at work. Should follow up in two weeks and send her the article we discussed.
 ```
 
-You'll see text scroll by — that's normal. It's downloading the packages the tracker uses. Wait until it stops and gives you a cursor back.
-
-**What pip is:** Python's package installer — like an app store for Python tools. This command installs everything listed in `requirements.txt`.
+That one note becomes a contact, a categorized relationship, stored conversation context, a scheduled follow-up, and eventually a draft message that sounds like you wrote it.
 
 ---
 
-## Step 3 — Copy the secrets file template
+## Honest requirements
+
+This is a working personal project, not a one-click app. Setup takes 15 to 90 minutes depending on your comfort level.
+
+You should be okay with:
+
+- opening a terminal
+- running a few commands
+- creating API keys and pasting them into a file
+
+You will need:
+
+- **Python 3.11 or newer**
+- **Claude Code** — download at claude.ai/download
+- **An Anthropic API key** — from console.anthropic.com
+- **An Airtable account** — free tier works
+- **An Airtable Personal Access Token** — explained in Step 5
+
+**What this costs:**
+Airtable's free tier is enough for normal use. The Anthropic API charges per use — light personal use typically costs less than $1/month. Claude Code may require a paid Anthropic plan depending on your account. The code in this repo is free.
+
+---
+
+## Privacy
+
+When you add a contact, your notes are sent to the Anthropic API for parsing. Structured contact data is stored in your Airtable base, which you own and control.
+
+Do not enter sensitive, confidential, or private information unless you are comfortable with that data being processed by Anthropic and stored in Airtable. Your API keys stay local in `config/secrets.env` and are never uploaded to GitHub.
+
+---
+
+## Step 1 — Find your Python command
+
+Open a terminal and run:
+
+```bash
+python --version
+```
+
+You need 3.11 or newer. If that does not work, try `python3 --version`, or on Windows, `py --version`.
+
+**Write down whichever one works.** Every command in this guide uses `python` — swap in your version if it is different.
+
+If Python is not installed, download it at python.org/downloads.
+
+---
+
+## Step 2 — Open this project in Claude Code
+
+Open Claude Code and use **File > Open Folder** to open the folder where you saved this project.
+
+The terminal is the panel at the bottom. If you do not see it, press **Ctrl+`** (the backtick key, left of the 1 key) to open it.
+
+---
+
+## Step 3 — Install dependencies
 
 In the terminal:
 
-```
-cp config/secrets.env.example config/secrets.env
+```bash
+pip install -r requirements.txt
 ```
 
-This creates the file where you'll store your private keys.
+Text will scroll by — that is normal. Wait until you get a cursor back.
+
+If `pip` does not work, try `python -m pip install -r requirements.txt` (using your Python command from Step 1).
 
 ---
 
-## Step 4 — Add your API keys
+## Step 4 — Create your secrets file
 
-Open `config/secrets.env` in any text editor (you can click it in Claude Code's file browser on the left). It looks like this:
+**Mac or Linux:**
+```bash
+cp config/secrets.env.example config/secrets.env
+```
+
+**Windows PowerShell:**
+```powershell
+Copy-Item config\secrets.env.example config\secrets.env
+```
+
+**No terminal option:** Open the `config` folder, duplicate `secrets.env.example`, and rename the copy `secrets.env`.
+
+---
+
+## Step 5 — Add your API keys
+
+Open `config/secrets.env` in any text editor. It looks like this:
 
 ```
 ANTHROPIC_API_KEY=your_anthropic_api_key_here
@@ -79,71 +109,93 @@ AIRTABLE_PAT=your_airtable_personal_access_token_here
 TRACKER_BASE_ID=
 ```
 
-Replace the first two placeholders. Leave `TRACKER_BASE_ID` blank — it gets filled in automatically in the next step.
+Replace the first two placeholders. Leave `TRACKER_BASE_ID` blank — it gets filled in automatically.
 
-**ANTHROPIC_API_KEY**
-Go to console.anthropic.com → sign in → API Keys → Create new key. Copy the whole thing (starts with `sk-ant-`).
+**Anthropic API key:**
+Go to console.anthropic.com > API Keys > Create new key. Copy the full key (starts with `sk-ant-`).
 
-**AIRTABLE_PAT** (Personal Access Token)
-Go to airtable.com/create/tokens → Create new token → name it something like "tracker" → add scopes `data.records:read`, `data.records:write`, `schema.bases:read`, and `schema.bases:write` → Create token. Copy the whole string (starts with `pat`).
+**Airtable Personal Access Token:**
+Go to airtable.com/create/tokens > Create new token. Name it anything. Add these four scopes:
 
-The schema scopes let `setup --create` build your Airtable base automatically. Without them, you'd have to create all the tables and fields by hand.
+```
+data.records:read
+data.records:write
+schema.bases:read
+schema.bases:write
+```
 
-Full walkthrough: lilyp.ai/library/connect-airtable-to-claude
+Create the token and copy the full string (starts with `pat`).
 
-Save the file when you're done.
-
-**Note:** `secrets.env` is in `.gitignore`. Your keys will never be uploaded to GitHub.
+Save `config/secrets.env` when done.
 
 ---
 
-## Step 5 — Build your Airtable base
+## Step 6 — Build your Airtable base
 
-This command creates your entire Airtable base automatically — all three tables, all the fields, and the Follow-Up Queue view. Nothing to set up by hand.
-
-```
+```bash
 python -m tracker.tracker setup --create
 ```
 
-When it finishes, open Airtable in your browser. You should see a new base called "Relationship Tracker."
+This creates your entire Airtable base automatically — all three tables, all fields, and the Follow-Up Queue view. Nothing to set up by hand.
+
+Open Airtable in your browser. You should see a new base called **Relationship Tracker**.
 
 ---
 
-## Step 6 — Log your first contact
+## Step 7 — Log your first contact
 
-You're set up. Try it with someone real:
-
-```
-python -m tracker.tracker add "Met [name] at [event]. They work at [company] as a [role]. We talked about [topic]. Should follow up [when]."
+```bash
+python -m tracker.tracker add "Met [name] at [event/context]. They work at [company] as a [role]. We talked about [topic]. Should follow up [when]."
 ```
 
-Replace the text in quotes with a real description. The more detail, the better the record — but even two sentences works. Claude parses it, creates the contact in Airtable, and schedules your follow-up.
-
-Check Airtable — you should see the contact appear within a few seconds.
+Replace the text in quotes with a real description. Two sentences is enough. Check Airtable — the contact should appear within a few seconds.
 
 ---
 
-## If something breaks
+## Step 8 — Set up your writing voice
 
-**"python: command not found"**
-Try `python3` instead. On some systems it's installed under that name. If that works, use `python3` everywhere.
+This is the part that makes the tracker feel like yours. Run:
 
-**"Module not found" after pip install**
-Make sure you're in the right folder. Run `pwd` — it should show the project directory. If not, `cd` back into it and run `pip install -r requirements.txt` again.
+```bash
+python -m tracker.tracker voice-setup
+```
+
+It walks you through a short questionnaire about how you actually write professional messages — not how you think you should write them. Once done, every follow-up draft the tracker suggests will sound like you wrote it, not like a template.
+
+---
+
+## What to do next
+
+Run `python -m tracker.tracker --help` to see all available commands.
+
+The ones you will use most:
+
+- `add` — log a new contact from a voice dump or text note
+- `digest` — see everyone who needs a follow-up and suggested outreach
+- `done` — mark a follow-up complete
+- `snooze` — push a follow-up date back
+- `event` — log multiple contacts from the same event at once
+
+The full build page with feature explanations is at lilyp.ai/builds/relationship-tracker.
+
+---
+
+## Troubleshooting
+
+**`python: command not found`**
+Use whichever command worked in Step 1 (`python3` or `py`).
+
+**`pip: command not found`**
+Try `python -m pip install -r requirements.txt` instead.
+
+**`Module not found` after installing**
+Make sure you are in the right folder. Run `pwd` (Mac/Linux) or `cd` (Windows) to check — it should show the project directory.
 
 **Airtable authentication error**
-Your `AIRTABLE_PAT` is probably off. Open `secrets.env`, check the token is pasted in full with no spaces around the `=` sign and no quotes around the value.
+Open `config/secrets.env`. Check that your token is pasted in full, with no spaces around the `=` and no quotes around the value.
 
 **Claude API error**
-Check `ANTHROPIC_API_KEY` in `secrets.env`. If it's expired, generate a new one at console.anthropic.com.
+Check your `ANTHROPIC_API_KEY` in `config/secrets.env`. If it is expired, generate a new one at console.anthropic.com.
 
 **Something else**
-Copy the full error message and paste it into a Claude chat. Describe what step you were on. Claude is good at reading error messages and telling you exactly what went wrong.
-
----
-
-## What's next
-
-Full command reference: `python -m tracker.tracker --help`
-
-Build page with all features explained: lilyp.ai/builds/relationship-tracker
+Copy the full error message and paste it into a Claude chat. Mention what step you were on and what OS you are using. Claude is good at reading terminal errors.
