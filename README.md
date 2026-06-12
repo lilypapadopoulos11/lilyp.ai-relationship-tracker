@@ -6,6 +6,25 @@ Hey. I wrote this assuming you haven't done this kind of thing before, because m
 
 ---
 
+## What this actually does
+
+Relationship Tracker turns messy networking notes into a follow-up system you actually use.
+
+Instead of manually creating contacts, reminders, and notes, you can type (or dictate to text... my favourite!):
+
+"Met Sarah at a CRE conference. She's a leasing manager at Oxford. We talked about tenant experience and I should follow up next month."
+
+The tracker:
+
+creates the contact
+categorizes the relationship
+schedules the follow-up
+stores the context
+helps draft future outreach in your voice
+
+Think of it as a CRM built for people who hate CRMs.
+---
+
 ## Before you start
 
 You need three things:
